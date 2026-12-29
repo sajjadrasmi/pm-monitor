@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" data-light="bench">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1F2B28">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="PM Sensor - wearable dust sampling, INAIL and Sapienza University of Rome">
+<title>PM Sensor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource/b612@6.0.0/files/b612-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@6.0.0/files/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="p.css">
+<script src="../chart.umd.js" defer></script>
+<script type="module" src="p.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the app</a>
+<div id="scr-boot" class="screen center"><div class="boot-disc" aria-hidden="true"></div><p class="sr-only">Opening PM Sensor</p></div>
+<section id="scr-setup" class="screen center" hidden>
+<div class="door">
+<h1>PM Sensor is not linked to its server yet</h1>
+<p>The Firebase settings are missing in this copy of the app. Your recordings are not affected.</p>
+</div>
+</section>
+<section id="scr-login" class="screen center" hidden>
+<div class="door">
+<svg class="door-mark" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="95" class="dm-ring"/><circle r="84" class="dm-membrane"/><path class="dm-dust" d="M0 -84A84 84 0 0 1 72.7 -42L30.3 -17.5A35 35 0 0 0 0 -35Z"/><path class="dm-dust2" d="M72.7 -42A84 84 0 0 1 59.4 59.4L24.7 24.7A35 35 0 0 0 30.3 -17.5Z"/><circle r="33" class="dm-hub"/></svg>
+<h1>PM Sensor</h1>
+<p class="door-sub">Wearable dust sampling for the INAIL and Sapienza project.</p>
+<button id="btn-signin" class="btn primary big" type="button">Sign in with Google</button>
+<p id="login-err" class="err" role="alert"></p>
+<p class="muted small">Only people the project owner has approved can open the app.</p>
+</div>
+</section>
+<section id="scr-wait" class="screen center" hidden>
+<div class="door">
+<h1 id="wait-title">Your request is with the owner</h1>
+<p id="wait-text">The project owner has to approve your account. This page opens by itself when that happens.</p>
+<label class="field" for="wait-msg">A message to the owner (optional)</label>
+<textarea id="wait-msg" rows="3" maxlength="500" placeholder="Who you are and why you need the sensor data"></textarea>
+<div class="row">
+<button id="btn-wait-send" class="btn primary" type="button">Send my message</button>
+<button class="btn ghost js-signout" type="button">Sign out</button>
+</div>
+<p id="wait-note" class="ok small" aria-live="polite"></p>
+<p class="muted small">Signed in as <span class="who-email"></span></p>
+</div>
+</section>
+<div id="scr-app" class="screen app" hidden>
+<nav class="places-nav" aria-label="Places">
+<span class="brand" aria-hidden="true">PM Sensor</span>
+<a href="#holder" class="place-link" data-go="holder">
+<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="6.3"/><path d="M12 5.7V12l4 2.3"/></svg>
+<span>Holder</span><i class="run-dot" id="nav-run-dot" hidden></i>
+</a>
+<a href="#rack" class="place-link" data-go="rack">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18"/><circle cx="7" cy="15.5" r="4"/><circle cx="17" cy="15.5" r="4"/><circle cx="12" cy="7" r="4"/></svg>
+<span>Rack</span>
+</a>
+<a href="#labbook" class="place-link" data-go="labbook">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6z"/><path d="M9 3v18"/><path d="M12 8h4M12 12h4"/></svg>
+<span>Lab book</span><i class="badge" id="nav-badge" hidden></i>
+</a>
+</nav>
+<main id="main" tabindex="-1">
+<section id="place-holder" class="place" aria-labelledby="h-holder">
+<header class="place-head">
+<h1 id="h-holder" class="place-title">Holder</h1>
+<button id="box-chip" class="box-chip" type="button" aria-haspopup="dialog">
+<span class="lamp" aria-hidden="true"></span><span id="box-chip-text">No box connected</span>
+</button>
+</header>
+<div id="box-strip" class="box-strip" role="group" aria-label="Choose which box to look at" hidden></div>
+<div id="welcome-card" class="card note-card" hidden></div>
+<div id="drop-card" class="card note-card" role="status" hidden></div>
+<div id="alarm-card" class="card alarm-card" role="alert" hidden>
+<svg class="alarm-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2z"/><path d="M12 10v4.5M12 17v.5"/></svg>
+<div class="alarm-words"><p id="alarm-title" class="alarm-title"></p><p id="alarm-detail" class="alarm-detail"></p></div>
+<button id="alarm-quiet" class="btn on-madder" type="button">Quiet the sound</button>
+</div>
+<div class="holder-grid">
+<div class="holder-main">
+<figure class="disc-wrap">
+<svg id="disc"></svg>
+<figcaption id="disc-caption" class="disc-caption"></figcaption>
+</figure>
+<div id="connect-row" class="connect-row">
+<button id="btn-ble" class="btn primary" type="button">Connect by Bluetooth</button>
+<button id="btn-usb" class="btn" type="button">Connect by USB cable</button>
+<button id="btn-ble-all" class="linkish" type="button">The box is not in the list? Show every Bluetooth device</button>
+<p id="no-support" class="muted small" hidden></p>
+</div>
+<div id="act-row" class="act-row" hidden>
+<button id="hold-btn" class="hold-btn" type="button">
+<span class="hold-fill" aria-hidden="true"></span>
+<span class="hold-label" id="hold-label">Hold to load a cassette</span>
+</button>
+<p id="hold-hint" class="hold-hint" aria-live="polite"></p>
+</div>
+<div id="reopen-card" class="card reopen-card" hidden>
+<p>Sealed too soon? Reopen it and the run continues.</p>
+<button id="btn-reopen" class="btn primary" type="button">Reopen the cassette <span id="reopen-left" class="num"></span></button>
+</div>
+</div>
+<div class="holder-side">
+<dl id="values" class="values" aria-label="Exact values"></dl>
+<p id="box-facts" class="muted small box-facts"></p>
+<section id="label-card" class="card label-card" hidden aria-labelledby="h-label">
+<h2 id="h-label">Label this cassette</h2>
+<p id="label-note" class="muted small"></p>
+<div class="fields">
+<label>Who is wearing it<input id="lb-worker" list="dl-worker" autocomplete="off" maxlength="80"></label>
+<label>Task<input id="lb-task" list="dl-task" autocomplete="off" maxlength="120"></label>
+<label>Place<input id="lb-site" list="dl-site" autocomplete="off" maxlength="120"></label>
+<label class="wide">Note<input id="lb-notes" autocomplete="off" maxlength="300" placeholder="Anything that will help when you read the report"></label>
+</div>
+<datalist id="dl-worker"></datalist><datalist id="dl-task"></datalist><datalist id="dl-site"></datalist>
+<p id="label-saved" class="saved small" aria-live="polite"></p>
+</section>
+<section id="pin-card" class="card pin-card" hidden aria-labelledby="h-pins">
+<h2 id="h-pins">Pin a moment</h2>
+<div id="quick-pins" class="quick-pins"></div>
+<form id="pin-form" class="pin-form">
+<input id="pin-text" maxlength="120" autocomplete="off" aria-label="What is happening now" placeholder="What is happening now">
+<button class="btn" type="submit">Pin it</button>
+</form>
+<ol id="pin-list" class="pin-list"></ol>
+</section>
+<section id="lens-card" class="card lens-card" hidden aria-labelledby="h-lens">
+<h2 id="h-lens">Nano lens</h2>
+<p class="muted small">Particles the optical sensor cannot see (below about 300 nm), estimated from your CFD ratios. An estimate, not a measurement.</p>
+<ul id="lens-list" class="lens-list"></ul>
+</section>
+<details id="counts" class="card counts">
+<summary>Particle counts per 0.1 litre</summary>
+<dl id="counts-list" class="values compact"></dl>
+</details>
+<section class="card trace-card">
+<button id="trace-toggle" class="trace-toggle" type="button" aria-expanded="false" aria-controls="trace-body">Exact trace, last 10 minutes</button>
+<div id="trace-body" class="trace-body" hidden><canvas id="trace-chart" role="img" aria-label="PM1, PM2.5 and PM10 over the last 10 minutes"></canvas></div>
+</section>
+</div>
+</div>
+</section>
+<section id="place-rack" class="place" hidden aria-labelledby="h-rack">
+<header class="place-head">
+<h1 id="h-rack" class="place-title">Rack</h1>
+<label id="rack-owner-wrap" class="owner" hidden><span>Whose rack</span><select id="rack-owner"></select></label>
+</header>
+<p id="rack-sum" class="muted"></p>
+<div id="rack-find-wrap" class="rack-find" hidden>
+<input id="rack-find" type="search" autocomplete="off" placeholder="Find by worker, task, place or box" aria-label="Find a cassette">
+</div>
+<div id="rack-body" class="rack-body" aria-live="polite"></div>
+</section>
+<section id="place-labbook" class="place" hidden aria-labelledby="h-labbook">
+<header class="place-head"><h1 id="h-labbook" class="place-title">Lab book</h1></header>
+<nav class="lb-index" aria-label="Lab book pages">
+<a href="#lb-limits">Limits and alarm</a><a href="#lb-pins">Pins</a><a href="#lb-runs">Runs</a>
+<a href="#lb-nano">Nano materials</a><a href="#lb-boxes">Boxes</a><a href="#lb-people" id="lb-people-link" hidden>People</a>
+<a href="#lb-look">Light</a><a href="#lb-researcher" id="lb-researcher-link" hidden>Researcher</a><a href="#lb-about">About</a>
+</nav>
+<section id="lb-limits" class="lb-page" aria-labelledby="h-lim">
+<h2 id="h-lim">Limits and alarm</h2>
+<p class="muted small">The filter darkens and the dose ring fills against these limits. Changes are kept on this phone or PC.</p>
+<div class="fields">
+<label><span>PM2.5 limit <span class="unit">µg/m³</span></span><input id="set-lim25" type="number" inputmode="decimal" min="1" step="any"></label>
+<label><span>PM10 limit <span class="unit">µg/m³</span></span><input id="set-lim10" type="number" inputmode="decimal" min="1" step="any"></label>
+</div>
+<div class="toggles">
+<label class="tog"><input id="set-alarm" type="checkbox"><span>Warn me when the air stays above a limit (3 readings in a row)</span></label>
+<label class="tog"><input id="set-sound" type="checkbox"><span>Beep</span></label>
+<label class="tog"><input id="set-voice" type="checkbox"><span>Say the warning out loud</span></label>
+</div>
+<div class="fields">
+<label>Voice language<select id="set-voicelang"><option value="en">English</option><option value="it">Italiano</option></select></label>
+<label>Repeat the spoken warning<select id="set-voicerep"><option value="0">Never</option><option value="30">Every 30 s</option><option value="60">Every minute</option><option value="120">Every 2 minutes</option></select></label>
+</div>
+<p class="saved small" data-saved="limits" aria-live="polite"></p>
+</section>
+<section id="lb-pins" class="lb-page" aria-labelledby="h-pinset">
+<h2 id="h-pinset">Ready-made pins</h2>
+<p class="muted small">One tap pins these on the running cassette. Separate them with commas.</p>
+<label class="field">Pins<textarea id="set-quick" rows="2" maxlength="600"></textarea></label>
+<p class="saved small" data-saved="pins" aria-live="polite"></p>
+</section>
+<section id="lb-runs" class="lb-page" aria-labelledby="h-runs">
+<h2 id="h-runs">Runs</h2>
+<div class="toggles">
+<label class="tog"><input id="set-gps" type="checkbox"><span>Record where the phone is (GPS) during a run, for the map in the report</span></label>
+<label class="tog"><input id="set-excel" type="checkbox"><span>Download runs as an Excel workbook (.xlsx). Off: plain CSV.</span></label>
+</div>
+<p class="saved small" data-saved="runs" aria-live="polite"></p>
+</section>
+<section id="lb-nano" class="lb-page" aria-labelledby="h-nano">
+<h2 id="h-nano">Nano materials</h2>
+<p class="muted small">For each hazardous material and workplace, your CFD simulation gives how many target nanoparticles there are for each particle the box can measure. The app multiplies the live reading by that number. Pick one material per reference to show in the nano lens.</p>
+<div id="mat-list" class="mat-list"></div>
+<form id="mat-form" class="card mat-form" aria-labelledby="h-matform">
+<h3 id="h-matform">Add a material</h3>
+<div class="fields">
+<label>Material<input id="m-name" maxlength="120" required placeholder="e.g. TiO₂ powder"></label>
+<label><span>Particle size <span class="unit">nm</span></span><input id="m-size" type="number" min="1" step="any" placeholder="80"></label>
+<label>Measured reference<select id="m-model"><option value="um1">≈1 µm particles</option><option value="um25">2.5 µm particles</option><option value="pm25">PM2.5 mass</option></select></label>
+<label>Reference class<select id="m-ref"></select></label>
+<label><span>CFD ratio <span class="unit" id="m-ratio-unit"></span></span><input id="m-ratio" type="number" min="0" step="any" required></label>
+<label><span>Alert level, optional <span class="unit">#/cm³</span></span><input id="m-alert" type="number" min="0" step="any"></label>
+<label>Workplace<input id="m-site" maxlength="120" placeholder="e.g. Lab 3, sanding bench"></label>
+<label class="wide">Notes<input id="m-notes" maxlength="300"></label>
+</div>
+<p id="m-help" class="muted small"></p>
+<div class="row"><button id="m-save" class="btn primary" type="submit">Add this material</button><button id="m-cancel" class="btn ghost" type="button" hidden>Stop editing</button></div>
+</form>
+</section>
+<section id="lb-boxes" class="lb-page" aria-labelledby="h-boxes">
+<h2 id="h-boxes">Boxes</h2>
+<p class="muted small">Connected boxes, and what they reported. Useful when a box does not connect.</p>
+<button id="lb-open-boxes" class="btn" type="button">Open the boxes and their log</button>
+</section>
+<section id="lb-people" class="lb-page" hidden aria-labelledby="h-people">
+<h2 id="h-people">People</h2>
+<p class="muted small">Who may use PM Sensor. Only you, the owner, see this page.</p>
+<ul id="people-list" class="people-list"></ul>
+</section>
+<section id="lb-look" class="lb-page" aria-labelledby="h-look">
+<h2 id="h-look">Light</h2>
+<div class="seg" role="radiogroup" aria-label="Light mode">
+<label><input type="radio" name="light" value="bench"><span>Bench (dark)</span></label>
+<label><input type="radio" name="light" value="daylight"><span>Daylight (bright rooms)</span></label>
+<label><input type="radio" name="light" value="auto"><span>Follow the phone</span></label>
+</div>
+</section>
+<section id="lb-researcher" class="lb-page" hidden aria-labelledby="h-res">
+<h2 id="h-res">Researcher</h2>
+<div id="researcher-body"></div>
+</section>
+<section id="lb-about" class="lb-page" aria-labelledby="h-about">
+<h2 id="h-about">About</h2>
+<p>PM Sensor <span id="app-version" class="num"></span> is the new face of PM Monitor. It reads the same boxes and keeps the runs in the same place, so every earlier recording is on the rack too.</p>
+<p class="muted small">The previous app stays available at <a href="../">PM Monitor</a>. Use one of the two at a time with a box: a box talks to one app only.</p>
+<p class="muted small">Signed in as <span class="who-email"></span></p>
+<button class="btn ghost js-signout" type="button">Sign out</button>
+</section>
+</section>
+</main>
+</div>
+<dialog id="box-sheet" class="sheet" aria-labelledby="bs-title">
+<div class="sheet-inner">
+<header class="sheet-head"><h2 id="bs-title">Boxes</h2><button class="btn ghost" type="button" data-close>Close</button></header>
+<ul id="box-list" class="box-list"></ul>
+<div class="connect-row">
+<button class="btn primary js-ble" type="button">Connect a box by Bluetooth</button>
+<button class="btn js-usb" type="button">Connect by USB cable</button>
+</div>
+<h3>What the boxes said</h3>
+<ol id="box-log" class="box-log"></ol>
+</div>
+</dialog>
+<dialog id="cassette-sheet" class="sheet wide" aria-labelledby="cs-title">
+<div class="sheet-inner">
+<header class="sheet-head"><h2 id="cs-title"></h2><button class="btn ghost" type="button" data-close>Close</button></header>
+<div class="cs-grid">
+<figure class="cs-disc"><svg id="cs-svg"></svg><figcaption id="cs-cap" class="disc-caption"></figcaption></figure>
+<div class="cs-side">
+<dl id="cs-values" class="values"></dl>
+<p id="cs-dev" class="muted small" aria-live="polite"></p>
+<div class="fields" id="cs-fields">
+<label>Who wore it<input id="cs-worker" list="dl-worker" autocomplete="off" maxlength="80"></label>
+<label>Task<input id="cs-task" list="dl-task" autocomplete="off" maxlength="120"></label>
+<label>Place<input id="cs-site" list="dl-site" autocomplete="off" maxlength="120"></label>
+<label class="wide">Note<input id="cs-notes" autocomplete="off" maxlength="300"></label>
+</div>
+<p id="cs-saved" class="saved small" aria-live="polite"></p>
+<h3 class="cs-pins-h">Pins</h3>
+<ol id="cs-pins" class="pin-list"></ol>
+<div class="cs-actions">
+<button id="cs-report" class="btn primary" type="button">Open the full report</button>
+<button id="cs-xls" class="btn" type="button">Download for Excel</button>
+<button id="cs-csv" class="btn" type="button">Download CSV</button>
+<button id="cs-seal" class="btn" type="button" hidden>Seal it now</button>
+<button id="cs-del" class="btn ghost danger" type="button">Delete this cassette</button>
+</div>
+</div>
+</div>
+</div>
+</dialog>
+<section id="report-view" class="report-view" hidden aria-label="Report"><div id="report-body"></div></section>
+<div id="toast" class="toast" role="status" hidden><span id="toast-text"></span><button id="toast-act" class="btn ghost" type="button" hidden></button></div>
+</body>
+</html>
