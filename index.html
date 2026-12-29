@@ -98,6 +98,12 @@ who must approve it before you can use the sensors.</p>
 <div class="panel" data-win="mass"><h3>Mass concentration (µg/m³) — <span class="sel-name muted">no box</span></h3><div class="chart-wrap"><canvas id="ch-mass"></canvas></div></div>
 <div class="panel" data-win="count"><h3>Particle count (#/0.1 L) — <span class="sel-name muted">no box</span></h3><div class="chart-wrap"><canvas id="ch-count"></canvas></div></div>
 </div>
+<div class="panel" id="lm-panel" data-win="map"><h3>Live location and recorded path</h3>
+<div class="chart-wrap lm-wrap">
+<div class="lm-bar"><button id="lm-toggle" class="btn small-btn" type="button">📍 Switch location on</button><button id="lm-centre" class="btn small-btn" type="button" hidden>Centre on me</button></div>
+<p id="lm-status" class="small muted lm-status"></p>
+<div id="lm-map" class="lm-map" hidden></div>
+</div></div>
 <div class="panel" id="cmp-panel" data-win="cmp" hidden><h3>PM2.5 — all boxes (µg/m³)</h3><div class="chart-wrap"><canvas id="ch-cmp"></canvas></div></div>
 <div class="panel table-wrap">
 <h3 class="pad">Exposure statistics — <span class="sel-name muted">no box</span> <span id="stats-dur" class="small muted"></span></h3>
