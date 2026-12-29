@@ -105,9 +105,31 @@
 <button id="btn-reopen" class="btn primary" type="button">Reopen the cassette <span id="reopen-left" class="num"></span></button>
 </div>
 </div>
-<div class="holder-side">
+<div class="holder-vals">
 <dl id="values" class="values" aria-label="Exact values"></dl>
 <p id="box-facts" class="muted small box-facts"></p>
+<div class="jump" role="group" aria-label="Jump to">
+<button class="btn ghost" type="button" data-jump="live-graphs">Graphs</button><button class="btn ghost" type="button" data-jump="g-map">Map</button><button class="btn ghost" type="button" data-jump="pin-card">Pins</button><button class="btn ghost" type="button" data-jump="label-card">Label</button>
+</div>
+</div>
+<section class="holder-graphs" id="live-graphs" aria-labelledby="h-graphs">
+<h2 id="h-graphs">Live graphs <span class="muted small" id="graphs-box"></span></h2>
+<div class="graph-grid">
+<section class="card graph" id="g-mass" data-g="mass"><header class="graph-head"><h3>Dust mass (µg/m³)</h3></header><div class="graph-body"><canvas role="img" aria-label="Dust mass (µg/m³), live"></canvas></div></section>
+<section class="card graph" id="g-count" data-g="count"><header class="graph-head"><h3>Particle counts (per 0.1 litre)</h3></header><div class="graph-body"><canvas role="img" aria-label="Particle counts (per 0.1 litre), live"></canvas></div></section>
+<section class="card graph" id="g-um1" data-g="um1" hidden><header class="graph-head"><h3>Nano estimate from ≈1 µm particles</h3></header><div class="graph-body"><canvas role="img" aria-label="Nano estimate from ≈1 µm particles, live"></canvas></div></section>
+<section class="card graph" id="g-um25" data-g="um25" hidden><header class="graph-head"><h3>Nano estimate from 2.5 µm particles</h3></header><div class="graph-body"><canvas role="img" aria-label="Nano estimate from 2.5 µm particles, live"></canvas></div></section>
+<section class="card graph" id="g-pm25" data-g="pm25" hidden><header class="graph-head"><h3>Nano estimate from PM2.5 mass</h3></header><div class="graph-body"><canvas role="img" aria-label="Nano estimate from PM2.5 mass, live"></canvas></div></section>
+<section class="card graph" id="g-cmp" data-g="cmp" hidden><header class="graph-head"><h3>PM2.5, all boxes (µg/m³)</h3></header><div class="graph-body"><canvas role="img" aria-label="PM2.5, all boxes (µg/m³), live"></canvas></div></section>
+<section class="card graph" id="g-map" data-g="map"><header class="graph-head"><h3>Live location and recorded path</h3></header><div class="graph-body map-body">
+<div class="row"><button id="lm-toggle" class="btn" type="button">Switch location on</button><button id="lm-centre" class="btn" type="button" hidden>Centre on me</button></div>
+<p id="lm-status" class="muted small lm-status"></p>
+<div id="lm-map" class="lm-map" hidden></div>
+<p class="muted small" id="lm-key" hidden>Line colour: <i class="k k1"></i> below half your PM2.5 limit <i class="k k2"></i> up to the limit <i class="k k3"></i> above it</p>
+</div></section>
+</div>
+</section>
+<div class="holder-side">
 <section id="label-card" class="card label-card" hidden aria-labelledby="h-label">
 <h2 id="h-label">Label this cassette</h2>
 <p id="label-note" class="muted small"></p>
@@ -138,10 +160,6 @@
 <summary>Particle counts per 0.1 litre</summary>
 <dl id="counts-list" class="values compact"></dl>
 </details>
-<section class="card trace-card">
-<button id="trace-toggle" class="trace-toggle" type="button" aria-expanded="false" aria-controls="trace-body">Exact trace, last 10 minutes</button>
-<div id="trace-body" class="trace-body" hidden><canvas id="trace-chart" role="img" aria-label="PM1, PM2.5 and PM10 over the last 10 minutes"></canvas></div>
-</section>
 </div>
 </div>
 </section>
